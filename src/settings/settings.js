@@ -172,6 +172,7 @@ function render() {
     root.append(section);
   }
   const isMac = /Mac/i.test(navigator.platform);
+  document.documentElement.dataset.platform = isMac ? 'mac' : 'other';
   document.getElementById('shortcuts').textContent = isMac ? '⌘⇧X Show or hide · ⌘⇧N New post'
     : 'Ctrl+Shift+X Show or hide · Ctrl+Shift+N New post';
   reset.disabled = false;

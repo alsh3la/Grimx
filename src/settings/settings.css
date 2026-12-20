@@ -105,6 +105,10 @@ html[data-ex-theme="dark"] .seg button[aria-pressed="true"] { background: #2a2a2
 html[data-ex-theme="dark"] .switch i::after { background: #8f8f8f; box-shadow: none; }
 html[data-ex-theme="dark"] .switch input:checked + i::after { background: var(--primary-foreground); }
 html[data-ex-theme="dark"] .swatch button { border-color: var(--popover); }
+/* Windows and Linux draw a native title bar, so the tall drag strip that clears the macOS traffic lights isn't needed */
+html[data-platform="other"] .drag { height: 12px; }
+html[data-platform="other"] nav { top: 12px; }
+html[data-platform="other"] section { scroll-margin-top: 100px; }
 @keyframes appear { from { opacity: 0; translate: 0 6px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
