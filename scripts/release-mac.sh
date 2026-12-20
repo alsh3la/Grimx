@@ -32,7 +32,8 @@ if [[ "$notarize" == true ]]; then
   export APPLE_API_KEY="$APP_STORE_CONNECT_API_KEY_PATH"
   export APPLE_API_KEY_ID="$APP_STORE_CONNECT_API_KEY_ID"
   export APPLE_API_ISSUER="$APP_STORE_CONNECT_ISSUER_ID"
-  export APPLE_TEAM_ID="PGQZ368DB6"
+  : "${APPLE_TEAM_ID:?not set in publish.env}"
+  export APPLE_TEAM_ID
   notarize_flag=(-c.mac.notarize=true)
 else
   notarize_flag=()

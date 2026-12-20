@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-repo="alsh3la/Exiter"
+repo="alsh3la/Grimx"
 version="$(node -p "require('./package.json').version")"
 tag="v$version"
 notes="${1:?usage: scripts/publish-release.sh <notes-file>}"

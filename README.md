@@ -18,7 +18,7 @@ Grim is a small, dedicated app instead of a tab: its own window and Dock icon, a
 
 ## Download
 
-Get the latest build from the [**Releases page**](https://github.com/alsh3la/Exiter/releases/latest).
+Get the latest build from the [**Releases page**](https://github.com/alsh3la/Grimx/releases/latest).
 
 | Platform | File | Notes |
 | --- | --- | --- |
@@ -86,29 +86,14 @@ Grim is an independent, unofficial project. It is **not affiliated with, endorse
 
 ## Build from source
 
-Use Node 24 for development and release builds.
+Full instructions, including installers for each platform, signed releases and troubleshooting, are in [BUILDING.md](BUILDING.md). The short version:
 
 ```sh
-git clone https://github.com/alsh3la/Exiter.git
-cd Exiter
-npm install
-npm start          # run the app
-npm run dev        # run with remote debugging on :9222
-npm run fonts      # regenerate the embedded Geist font CSS
-npm run icons      # regenerate icons from assets/*.svg
-npm run dist       # unsigned installers for your OS, written to dist/
-```
-
-Run `EXITER_PERF=1 npm start` to print coarse timings for launch to first timeline, navigation to content, and opening the command palette to the local terminal.
-
-### Releasing
-
-Maintainers only. A release needs a Developer ID certificate, an App Store Connect API key for notarization, and the Sparkle signing key (kept in the login keychain, never in the repo).
-
-```sh
-scripts/release-mac.sh                 # build, sign, notarize and staple the macOS app and dmg
-scripts/build-other.sh                 # Windows and Linux installers
-scripts/publish-release.sh notes.md    # appcast, checksums, GitHub release
+git clone https://github.com/alsh3la/Grimx.git
+cd Grimx
+npm ci
+npm start             # run the app
+npm run dist:mac      # or dist:win / dist:linux: an unsigned installer in dist/
 ```
 
 ## Credits
@@ -124,5 +109,3 @@ scripts/publish-release.sh notes.md    # appcast, checksums, GitHub release
 ## License
 
 [MIT](LICENSE) © 2026 Kyle Bolton
-#   G r i m x  
- 
