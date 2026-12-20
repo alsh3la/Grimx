@@ -1,0 +1,124 @@
+{
+  "name": "grim",
+  "productName": "Grim",
+  "version": "0.4.5",
+  "description": "Grim: a clean, dark desktop client for X",
+  "main": "src/main.js",
+  "author": "alsh3la",
+  "license": "MIT",
+  "homepage": "https://github.com/alsh3la/Exiter",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "EXITER_DEBUG_PORT=9222 electron .",
+    "icons": "node scripts/make-icons.js",
+    "dist": "electron-builder",
+    "dist:all": "electron-builder --mac --win --linux",
+    "fonts": "node scripts/make-fonts.js",
+    "release:mac": "scripts/release-mac.sh",
+    "release:publish": "scripts/publish-release.sh",
+    "test": "electron scripts/test-sidebar.js"
+  },
+  "build": {
+    "appId": "com.alsh3la.grim",
+    "publish": {
+      "provider": "github",
+      "owner": "alsh3la",
+      "repo": "Exiter"
+    },
+    "artifactName": "Grim-${version}-${os}-${arch}.${ext}",
+    "productName": "Grim",
+    "protocols": [
+      {
+        "name": "Grim X Links",
+        "schemes": ["grim"],
+        "role": "Viewer"
+      }
+    ],
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "!**/*.map",
+      "!node_modules/electron-sparkle/dist/Sparkle-*.zip"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.social-networking",
+      "icon": "build/icon.icns",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "SUFeedURL": "https://github.com/alsh3la/Exiter/releases/latest/download/appcast.xml",
+        "SUPublicEDKey": "xysL+0LuWaFTI48ZU1SadoCzB5iijsn+IV4JTPJ5ouA=",
+        "SUEnableAutomaticChecks": true
+      }
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Network",
+      "mimeTypes": ["x-scheme-handler/grim"],
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "maintainer": "alsh3la"
+    },
+    "afterPack": "electron-sparkle/electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^44.7.0",
+    "electron-builder": "^26.15.3",
+    "geist": "^1.7.2"
+  },
+  "dependencies": {
+    "electron-sparkle": "^0.2.0",
+    "electron-store": "^8.2.0",
+    "electron-updater": "^6.8.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alsh3la/Exiter.git"
+  }
+}

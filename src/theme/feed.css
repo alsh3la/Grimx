@@ -1,0 +1,145 @@
+/* Feed: sticky header + tabs, post rows, actions, media */
+
+/* Sticky headers: X's translucent inline background lets content ghost through; make it near-solid with a light blur */
+[data-testid="primaryColumn"] div[style*="rgba(255, 255, 255, 0.85)"], [data-testid="primaryColumn"] div[style*="rgba(0, 0, 0, 0.65)"] {
+  background-color: color-mix(in srgb, var(--background) 94%, transparent) !important;
+  backdrop-filter: blur(12px) !important; -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* ---------- Tabs (underline variant) ---------- */
+[role="tab"] span, [role="tab"] div[dir] { font-size: 14px !important; font-weight: 500 !important; }
+[role="tab"][aria-selected="false"] span, [role="tab"][aria-selected="false"] div[dir] { color: var(--muted-foreground) !important; }
+[role="tab"]:hover { background: var(--hover-tint) !important; }
+[role="tab"] div[style*="background-color"] { background: var(--foreground) !important; height: 2px !important; border-radius: 0 !important; }
+
+/* Header icon buttons: "+" (manage timelines) and our refresh button */
+button[aria-label="Manage timelines"], button[data-exiter-refresh] {
+  width: 32px !important; height: 32px !important; border: 0 !important; border-radius: var(--radius) !important; background: transparent !important;
+  color: var(--muted-foreground) !important; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+}
+button[aria-label="Manage timelines"]:hover, button[data-exiter-refresh]:hover { background: var(--muted) !important; color: var(--foreground) !important; }
+button[aria-label="Manage timelines"] svg, button[data-exiter-refresh] svg { width: 16px !important; height: 16px !important; }
+button[data-exiter-refresh] svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+button[data-exiter-refresh][aria-busy="true"] { color: var(--foreground) !important; cursor: progress; }
+@keyframes ex-spin { to { transform: rotate(360deg); } }
+
+/* The header action container X gives the "+" is a column; make it a row so refresh sits beside it */
+[data-exiter-hdr-actions] { flex-direction: row !important; width: auto !important; align-items: center !important; padding-right: 8px; gap: 2px; }
+
+/* "See new posts" pill: a shadcn floating button. X slides its wrapper into view itself, so only the button is styled (no extra entrance motion). */
+:is(button[aria-label^="New posts are available"], [role="status"][data-top-chrome-follow] button) {
+  height: 36px !important; padding: 0 14px 0 12px !important; box-sizing: border-box;
+  background: var(--background) !important; color: var(--foreground) !important;
+  border: 1px solid var(--border) !important; border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-pop) !important; cursor: pointer; transition: background-color var(--ex-dur-fast) var(--ex-ease), transform var(--ex-dur-fast) var(--ex-ease), box-shadow var(--ex-dur-fast) var(--ex-ease);
+}
+:is(button[aria-label^="New posts are available"], [role="status"][data-top-chrome-follow] button):active { transform: scale(0.97); }
+:is(button[aria-label^="New posts are available"], [role="status"][data-top-chrome-follow] button):hover { background: var(--muted) !important; }
+button[aria-label^="New posts are available"] > div { display: flex !important; align-items: center !important; gap: 8px; }
+:is(button[aria-label^="New posts are available"], [role="status"][data-top-chrome-follow] button) svg[data-exiter-icon="arrowUp"] { width: 16px !important; height: 16px !important; color: var(--foreground) !important; }
+button[aria-label^="New posts are available"] [data-testid="pillLabel"], button[aria-label^="New posts are available"] [data-testid="pillLabel"] *,
+[role="status"][data-top-chrome-follow] button > span:last-child {
+  color: var(--foreground) !important; font-size: 13px !important; font-weight: 500 !important; line-height: 20px !important;
+}
+[role="status"][data-top-chrome-follow] button { gap: 8px !important; max-width: calc(100vw - var(--rail-w) - 32px); }
+[role="status"][data-top-chrome-follow] button > span { margin: 0 !important; }
+[role="status"][data-top-chrome-follow] button .x-avatar { width: 20px !important; height: 20px !important; box-shadow: 0 0 0 2px var(--background); }
+
+/* ---------- Post rows (hairline-divided, not cards) ---------- */
+article[data-testid="tweet"] { transition: background-color 0.12s ease; padding: calc(var(--ex-pad) - 16px) var(--ex-pad); }
+[data-testid="cellInnerDiv"]:hover article[data-testid="tweet"] { background: var(--hover-tint); }
+article [data-testid="tweetText"] { font-size: var(--ex-font-size) !important; line-height: var(--ex-leading) !important; }
+article [data-testid="User-Name"] { font-size: 14px; }
+article [data-testid="User-Name"] a:first-child span { font-weight: 600; }
+article time, article [data-testid="User-Name"] [dir="ltr"] { font-variant-numeric: tabular-nums; }
+article [data-testid^="UserAvatar-Container"] img { box-shadow: 0 0 0 1px var(--border); }
+[data-testid="tweet-text-show-more-link"], [data-testid="tweet-text-show-more-link"] span { color: var(--muted-foreground) !important; text-decoration: underline; text-underline-offset: 2px; }
+a[href^="/hashtag"], [data-testid="tweetText"] a { color: var(--foreground) !important; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--foreground) 30%, transparent); text-underline-offset: 2px; }
+/* X's reply context and participant links also occur outside the post body. */
+:is(article, form:has(textarea[aria-autocomplete="list"][aria-multiline="true"])) :is(a, button, span).text-brand {
+  color: var(--foreground) !important;
+  text-decoration-color: color-mix(in srgb, var(--foreground) 30%, transparent);
+  text-underline-offset: 2px;
+}
+article a[data-slot="xds-button"][href^="/messages/compose?"] {
+  min-height: 32px; border: 1px solid var(--border) !important; border-radius: var(--radius) !important;
+  background: var(--background) !important; color: var(--foreground) !important;
+  font-size: 14px !important; font-weight: 500 !important; text-decoration: none !important;
+}
+article a[data-slot="xds-button"][href^="/messages/compose?"]:is(:hover, :focus-visible) { background: var(--muted) !important; }
+article a[data-slot="xds-button"][href^="/messages/compose?"] svg { width: 16px !important; height: 16px !important; }
+article button[aria-label="Explain this post"] svg { width: 16px !important; height: 16px !important; }
+
+/* Media + quote cards: one radius, one hairline, capped width (preload.js tags the quote-card border box) */
+article [data-testid="tweetPhoto"], article [data-testid="videoPlayer"], article [data-testid="card.wrapper"] { border-radius: var(--radius-lg) !important; overflow: hidden; }
+article div:has(> [data-testid="card.wrapper"]), article div:has(> [data-testid="tweetPhoto"]), article div:has(> div > [data-testid="tweetPhoto"]),
+article div:has(> [data-testid="videoPlayer"]), article div:has(> div > [data-testid="videoPlayer"]), [data-exiter-cap] { max-width: var(--media-max) !important; }
+
+/* Action row: Lucide icons (swapped in by preload.js), ghost hover, tabular counts */
+/* Action row: clear air under text/media (8px comfortable), and pull the row out by the 8px each ghost button pads its icon with, so the first icon lines up with the post text and the last with the right edge */
+article [role="group"] { margin-top: max(4px, calc(var(--ex-gap) - 4px)); margin-inline: -8px; min-height: 32px; align-items: center; }
+article [role="group"] button > div, article [role="group"] a > div { align-items: center; gap: 2px; }
+article [role="group"] button > div > div:first-child, article [role="group"] a > div > div:first-child { border-radius: var(--radius) !important; }
+article [role="group"] button, article [role="group"] a { color: var(--muted-foreground) !important; }
+article [role="group"] button svg, article [role="group"] a svg { width: 16px !important; height: 16px !important; }
+article [role="group"] span { font-size: 12px !important; color: var(--muted-foreground) !important; font-variant-numeric: tabular-nums; }
+article [role="group"] button:hover, article [role="group"] a:hover { color: var(--foreground) !important; }
+article [role="group"] button > div > div:first-child, article [role="group"] a > div > div:first-child { background: transparent !important; }
+article [role="group"] button:hover > div > div:first-child { background: var(--muted) !important; }
+[data-testid="unlike"] { color: var(--destructive) !important; }
+[data-testid="removeBookmark"], [data-testid="unretweet"] { color: var(--foreground) !important; }
+
+html[data-ex-density="compact"] article [data-testid="tweetText"] { line-height: 1.4 !important; }
+
+/* Handle + timestamp row: smaller than the name, muted, and it shrinks/truncates instead of wrapping or overflowing */
+article [data-testid="User-Name"] > div:nth-child(2) { min-width: 0; font-size: 13px; }
+article [data-testid="User-Name"] > div:nth-child(2) div { min-width: 0; }
+article [data-testid="User-Name"] > div:nth-child(2) span, article [data-testid="User-Name"] > div:nth-child(2) time { font-size: 13px !important; color: var(--muted-foreground) !important; }
+article [data-testid="User-Name"] > div:nth-child(2) [dir="ltr"] { overflow: hidden; text-overflow: ellipsis; }
+
+/* Capitalised usernames (Settings > Text): "names" = display names; "all" = names and @handles. The timestamp is left alone. */
+html[data-ex-caps="names"] article [data-testid="User-Name"] > div:first-child span { text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.92em; }
+html[data-ex-caps="all"] article [data-testid="User-Name"] > div:first-child span { text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.92em; }
+html[data-ex-caps="all"] article [data-testid="User-Name"] > div:nth-child(2) span:not(:has(time)):not(a:has(time) span) { text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* Lucide icons swapped in by preload.js: thin strokes */
+svg[data-exiter-icon] { fill: none !important; stroke: currentColor !important; stroke-width: 1.5 !important; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+svg[data-exiter-icon] > :not([data-exiter-glyph]) { display: none !important; }
+svg[data-exiter-icon] * { fill: none !important; stroke: currentColor !important; }
+svg[data-exiter-icon="ellipsis"] circle, svg[data-exiter-icon="smile"] line { stroke-width: 2 !important; }
+svg[data-exiter-icon$="-on"], svg[data-exiter-icon$="-on"] path { fill: currentColor !important; }
+button[aria-label^="New posts are available"], button[aria-label^="New posts are available"] * { white-space: nowrap !important; }
+button[aria-label^="New posts are available"] { min-width: 0; width: auto !important; max-width: calc(100vw - 32px); }
+button[aria-label^="New posts are available"] [data-testid="pillLabel"] { overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+/* "Show 35 posts" variant: X puts the new posters' avatars in the pill; make them a tidy overlapped stack */
+button[aria-label^="New posts are available"] [data-testid^="UserAvatar-Container"], button[aria-label^="New posts are available"] img { width: 20px !important; height: 20px !important; min-width: 0 !important; border-radius: 50% !important; }
+button[aria-label^="New posts are available"] [data-testid^="UserAvatar-Container"] { box-shadow: 0 0 0 2px var(--background); margin-right: -6px; }
+button[aria-label^="New posts are available"] [data-testid^="UserAvatar-Container"]:last-of-type { margin-right: 0; }
+button[aria-label^="New posts are available"] [data-testid^="UserAvatar-Container"] > div, button[aria-label^="New posts are available"] [data-testid^="UserAvatar-Container"] > div > div { width: 20px !important; height: 20px !important; padding: 0 !important; }
+button[aria-label^="New posts are available"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ---------- Inline "Show N posts" button ---------- */
+[data-exiter-showposts-button] {
+  display: flex !important; flex-flow: row nowrap !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  width: 100% !important; min-height: 40px !important; box-sizing: border-box; cursor: pointer;
+  padding: 8px 12px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  transition: background-color var(--ex-dur-fast) var(--ex-ease);
+}
+[data-exiter-showposts-button]:hover { background: var(--hover-tint) !important; }
+[data-exiter-showposts-button]:active { background: var(--muted) !important; }
+[data-exiter-showposts-button]:focus-visible { outline: 2px solid var(--ring) !important; outline-offset: -2px; }
+[data-exiter-showposts-button], [data-exiter-showposts-button] :is(div, span) {
+  color: var(--muted-foreground) !important; font-size: 13px !important; font-weight: 500 !important; line-height: 20px !important; font-variant-numeric: tabular-nums; text-decoration: none !important;
+}
+[data-exiter-showposts-button]:is(:hover, :focus-visible), [data-exiter-showposts-button]:is(:hover, :focus-visible) :is(div, span) { color: var(--foreground) !important; }
+[data-exiter-showposts-button] svg[data-exiter-showposts-arrow] { width: 16px !important; height: 16px !important; flex: none; }
+[data-exiter-showposts-button] svg:not([data-exiter-showposts-arrow]) { display: none !important; }
+@media (prefers-reduced-motion: reduce) { [data-exiter-showposts-button] { transition: none !important; } }
+
+/* "Show N posts" pill with poster avatars: the stack is one centred 20px row, whatever offsets X gives its wrappers, and the label shares the centre line */
+button[aria-label^="New posts are available"] > div { align-items: center !important; }
+button[aria-label^="New posts are available"] div:has(> [data-testid^="UserAvatar-Container"]) {
+  display: flex !important; flex-direction: row !important; align-items: center !important; align-self: center !important;
+  height: 20px !important; min-height: 0 !important; margin-block: 0 !important; padding-block: 0 !important;
+}
+button[aria-label^="New posts are available"] [data-testid^="UserAvatar-Container"] { flex: none !important; align-self: center !important; margin-block: 0 !important; top: 0 !important; transform: none !important; }
