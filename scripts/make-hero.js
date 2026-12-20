@@ -1,4 +1,4 @@
-// Renders docs/hero.png (README header): the white app tile on a charcoal background, plus the wordmark.
+// Renders docs/hero.png (README header): the Grim tile on a near-black background, plus the wordmark.
 // Run with Electron: npx electron scripts/make-hero.js
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
@@ -12,12 +12,12 @@ const fonts = fs.readFileSync(path.join(root, 'src', 'theme', 'fonts.css'), 'utf
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 ${fonts}
 html,body{margin:0;width:${W}px;height:${H}px;background:#05050a;overflow:hidden;font-family:"Exiter Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.stage{position:relative;width:${W}px;height:${H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#09090b}
+.stage{position:relative;width:${W}px;height:${H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%, #141a26 0%, #0a0a0a 62%)}
 .icon{position:relative;width:420px;height:420px;margin-top:-40px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
 .icon svg{width:100%;height:100%;display:block}
-h1{position:relative;margin:6px 0 0;font-weight:600;font-size:76px;letter-spacing:-0.035em;color:#fafafa}
-p{position:relative;margin:12px 0 0;font-size:26px;letter-spacing:-0.011em;color:#a1a1aa}
-</style></head><body><div class="stage"><div class="icon">${icon}</div><h1>Exiter</h1><p>A quiet, fast desktop client for X</p></div></body></html>`;
+h1{position:relative;margin:6px 0 0;font-weight:600;font-size:76px;letter-spacing:-0.035em;color:#ededed}
+p{position:relative;margin:12px 0 0;font-size:26px;letter-spacing:-0.011em;color:#8f8f8f}
+</style></head><body><div class="stage"><div class="icon">${icon}</div><h1>Grim</h1><p>A clean, dark desktop client for X</p></div></body></html>`;
 
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {

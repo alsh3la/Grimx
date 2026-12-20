@@ -802,6 +802,7 @@ function applySettings(s) {
   if (!root) return; // Settings can arrive before <html>; DOMContentLoaded applies current again.
   const flag = (name, on) => (on ? root.setAttribute(name, '') : root.removeAttribute(name));
   root.setAttribute('data-ex-theme', s.theme);
+  root.setAttribute('data-ex-os', /Win/i.test(navigator.platform) ? 'win' : /Mac/i.test(navigator.platform) ? 'mac' : 'linux');
   root.setAttribute('data-ex-density', s.density);
   root.setAttribute('data-ex-feed', s.feedWidth);
   root.setAttribute('data-ex-caps', s.caps);

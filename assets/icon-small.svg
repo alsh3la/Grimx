@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs><linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#efeff2"/></linearGradient></defs>
-  <!-- Keep the raised white tile and a crisp rounded mark at 16–64px. -->
-  <rect x="64" y="76" width="896" height="884" rx="210" fill="#c9c9cf"/>
-  <rect x="64" y="58" width="896" height="884" rx="210" fill="url(#face)"/>
-  <path d="M382 380C450 430 574 590 642 640M642 380C574 430 450 590 382 640" fill="none" stroke="#27272a" stroke-width="96" stroke-linecap="round"/>
+  <defs><linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232326"/><stop offset="1" stop-color="#0a0a0b"/></linearGradient></defs>
+  <!-- Small sizes (16–64px): no glow or shadow, thicker G so it stays crisp. -->
+  <rect x="48" y="48" width="928" height="928" rx="220" fill="url(#face)"/>
+  <rect x="52" y="52" width="920" height="920" rx="216" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="8"/>
+  <path d="M668 344A220 220 0 1 0 732 512H560" fill="none" stroke="#f4f4f5" stroke-width="124" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

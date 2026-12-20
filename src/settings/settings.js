@@ -173,6 +173,7 @@ function render() {
   }
   const isMac = /Mac/i.test(navigator.platform);
   document.documentElement.dataset.platform = isMac ? 'mac' : 'other';
+  if (new URLSearchParams(location.search).get('mica') === '1') document.documentElement.dataset.mica = '';
   document.getElementById('shortcuts').textContent = isMac ? '⌘⇧X Show or hide · ⌘⇧N New post'
     : 'Ctrl+Shift+X Show or hide · Ctrl+Shift+N New post';
   reset.disabled = false;

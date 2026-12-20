@@ -46,5 +46,10 @@ header[role="banner"] > div > div > div { width: var(--rail-w) !important; align
 header[role="banner"] div { padding-left: 0 !important; padding-right: 0 !important; }
 
 /* ---------- Titlebar: hidden inset on macOS, so the top strip drags the window ---------- */
+/* Windows: the minimise / maximise / close buttons float over the top-right corner (Window Controls Overlay, coloured to match
+   the theme in main.js). env(titlebar-area-*) tells us how wide they are, so sticky page headers stop short of them. */
+html[data-ex-os="win"] { --ex-caption-w: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
+html[data-ex-os="win"] [data-testid="primaryColumn"] div[style*="rgba(255, 255, 255, 0.85)"],
+html[data-ex-os="win"] [data-testid="primaryColumn"] div[style*="rgba(0, 0, 0, 0.65)"] { padding-right: var(--ex-caption-w) !important; box-sizing: border-box; }
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 14px; -webkit-app-region: drag; z-index: 2147483647; }
 a, button, input, textarea, [role="button"], [role="link"], [contenteditable] { -webkit-app-region: no-drag; }

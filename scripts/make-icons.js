@@ -14,8 +14,16 @@ png('assets/icon.svg', 'assets/icon.png', 512);
 png('assets/icon-small.svg', 'build/icon-small.png', 64);
 png('assets/tray.svg', 'assets/trayTemplate.png', 18);
 png('assets/tray.svg', 'assets/trayTemplate@2x.png', 36);
+png('assets/icon-small.svg', 'assets/tray-color.png', 64);
 
-run('magick build/icon.png -define icon:auto-resize=256,128,64,48,32,16 build/icon.ico');
+// Windows: small sizes come from icon-small.svg (thicker mark, no shadow) so they stay crisp
+const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'grim-ico-'));
+const sized = (src, s) => { const out = path.join(tmp, `${s}.png`); png(src, out, s); return out; };
+const ico = [16, 32, 48, 64].map((s) => sized('assets/icon-small.svg', s)).concat([128, 256].map((s) => sized('assets/icon.svg', s)));
+run(`magick ${ico.join(' ')} build/icon.ico`);
+const tray = [16, 20, 24, 32, 48, 64].map((s) => sized('assets/icon-small.svg', s));
+run(`magick ${tray.join(' ')} assets/tray.ico`);
+fs.rmSync(tmp, { recursive: true, force: true });
 
 if (process.platform === 'darwin') {
   const set = path.join(root, 'build', 'icon.iconset');
