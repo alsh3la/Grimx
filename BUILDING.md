@@ -30,14 +30,11 @@ To uninstall, use **Settings → Apps → Installed apps → Grim**. Your sign-i
 
 ## Windows: releases and auto-update
 
-Push a version tag to make a release:
+1. Raise `version` in `package.json` (for example 0.5.0 → 0.5.1) and merge that change into `main`.
+2. The **Windows build** workflow builds the installer and uploads it, with `latest.yml`, to a **draft** release named after the version.
+3. Open [Releases](https://github.com/alsh3la/Grimx/releases), check the draft and press **Publish**.
 
-```powershell
-npm version patch          # bumps package.json, commits, and tags e.g. v0.4.6
-git push --follow-tags
-```
-
-The workflow then uploads the installer and `latest.yml` to a **draft** release on GitHub. Open [Releases](https://github.com/alsh3la/Grimx/releases), check the draft and press **Publish**. Installed copies of Grim find the new version on their next update check and offer to restart.
+Installed copies of Grim check for a newer published release every 4 hours (or right away with **Check for updates → Check now**), download it in the background and offer to restart. Until you publish, the draft keeps updating with each merge to `main`; after you publish, that version is left alone, so raise the version for the next release.
 
 ---
 
