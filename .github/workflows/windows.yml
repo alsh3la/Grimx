@@ -34,6 +34,25 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         run: npm run dist:win
 
+      # Create the draft (with notes from docs/releases/<version>.md) before electron-builder uploads.
+      # Otherwise its parallel uploads can race and create two drafts for the same version.
+      - name: Prepare draft release
+        if: ${{ github.event_name != 'pull_request' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          notes="docs/releases/$version.md"
+          [[ -f "$notes" ]] || { echo "Grim $version" > /tmp/notes.md; notes=/tmp/notes.md; }
+          existing="$(gh release list --limit 100 --json tagName,isDraft --jq ".[] | select(.tagName == \"$tag\") | .isDraft" | head -1)"
+          if [[ -z "$existing" ]]; then
+            gh release create "$tag" --draft --title "$version" --notes-file "$notes" --target "$GITHUB_SHA"
+          else
+            echo "Release $tag already exists (draft=$existing)"
+          fi
+
       - name: Build installer and upload to a draft release
         if: ${{ github.event_name != 'pull_request' }}
         run: npx electron-builder --win --x64 --publish always
