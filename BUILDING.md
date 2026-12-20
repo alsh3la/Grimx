@@ -1,14 +1,55 @@
 # Building Grim
 
-Grim is an Electron app. You can run it from source, build an installer for your own computer, or make a signed release.
+Grim is an Electron app. You can run it from source, build an installer for your own computer, or make a signed release. **Windows is the main target right now**, so it comes first below.
+
+## Windows: the quick way
+
+You don't need anything installed to get a Windows build. Every push to `main` builds the installer on GitHub's Windows machines:
+
+1. Open the repo's [**Actions** tab](https://github.com/alsh3la/Grimx/actions/workflows/windows.yml) and pick the newest green **Windows build** run.
+2. Under **Artifacts**, download **Grim-windows-x64** and unzip it.
+3. Run `Grim-<version>-win-x64.exe`. It installs for your user only (no admin prompt) and adds Start menu and desktop shortcuts.
+4. SmartScreen will warn because the installer isn't code-signed: choose **More info → Run anyway**.
+
+You can also start a build by hand from that page with **Run workflow**.
+
+## Windows: build on your own PC
+
+1. Install [Node.js 24 LTS](https://nodejs.org) (the Windows installer is fine) and [Git for Windows](https://git-scm.com/download/win).
+2. In PowerShell:
+   ```powershell
+   git clone https://github.com/alsh3la/Grimx.git
+   cd Grimx
+   npm ci
+   npm start            # run Grim from source
+   npm run dist:win     # build the installer
+   ```
+3. The installer is `dist\Grim-<version>-win-x64.exe`. For a quick check without an installer, run `npm run dist:win -- --dir` and open `dist\win-unpacked\Grim.exe`.
+
+To uninstall, use **Settings → Apps → Installed apps → Grim**. Your sign-in and settings live in `%APPDATA%\Grim`; delete that folder for a completely fresh start.
+
+## Windows: releases and auto-update
+
+Push a version tag to make a release:
+
+```powershell
+npm version patch          # bumps package.json, commits, and tags e.g. v0.4.6
+git push --follow-tags
+```
+
+The workflow then uploads the installer and `latest.yml` to a **draft** release on GitHub. Open [Releases](https://github.com/alsh3la/Grimx/releases), check the draft and press **Publish**. Installed copies of Grim find the new version on their next update check and offer to restart.
+
+---
+
+The rest of this file covers every platform.
 
 ## What you need
 
-| | macOS | Windows 10/11 | Linux |
+| | Windows 10/11 | macOS | Linux |
 | --- | --- | --- | --- |
 | Node.js | 24 (22 works) | 24 (22 works) | 24 (22 works) |
 | Git | yes | yes | yes |
-| Extra | Xcode Command Line Tools (`xcode-select --install`) | nothing | nothing |
+| Extra | nothing | Xcode Command Line Tools (`xcode-select --install`) | nothing |
 
 Check your versions with `node -v` and `npm -v`. You can get Node from [nodejs.org](https://nodejs.org) or a version manager such as `nvm` or `fnm`.
 
@@ -48,13 +89,13 @@ These builds are **unsigned**. They are for you to use and test, not to share wi
 
 | Run on | Command | You get |
 | --- | --- | --- |
-| macOS | `npm run dist:mac` | `Grim-<version>-mac-universal.dmg` and `.zip` (Apple Silicon + Intel) |
 | Windows | `npm run dist:win` | `Grim-<version>-win-x64.exe` installer |
+| macOS | `npm run dist:mac` | `Grim-<version>-mac-universal.dmg` and `.zip` (Apple Silicon + Intel) |
 | Linux | `npm run dist:linux` | `Grim-<version>-linux-x86_64.AppImage` and `Grim-<version>-linux-amd64.deb` |
 
 For a quick check without making an installer, add `-- --dir` (for example `npm run dist:linux -- --dir`). That writes only the unpacked app, such as `dist/linux-unpacked/grim` or `dist/mac-universal/Grim.app`.
 
-Windows and Linux installers can also be built from a Mac with `scripts/build-other.sh`.
+Build the Windows installer on Windows (or let GitHub Actions do it). Building it on Linux needs Wine for the last installer step.
 
 ### Opening an unsigned build
 
@@ -101,4 +142,6 @@ This drives the real app against x.com, so it needs a network connection and a s
 
 - **`npm start` says "Electron failed to install correctly"**: run `node node_modules/electron/install.js`, then try again.
 - **The build stops at "downloading electron"**: electron-builder downloads Electron from GitHub. Check your connection or proxy, then run the command again.
+- **Windows: `npm` or `node` isn't recognised**: close and reopen PowerShell after installing Node.
+- **Windows: the installer is blocked by antivirus**: unsigned installers are sometimes flagged. Use the `win-unpacked` build or add an exception.
 - **I want to start over**: delete `node_modules` and `dist`, then run `npm ci` again.

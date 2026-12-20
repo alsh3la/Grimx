@@ -1,0 +1,48 @@
+name: Windows build
+
+# Builds the Windows installer on a real Windows machine.
+# - Every push to main and every pull request: the installer is attached to the run as an artifact.
+# - A pushed tag like v0.4.6: the installer and latest.yml are also uploaded to a draft GitHub release,
+#   which is what the in-app updater reads once you publish the draft.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build installer
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: npm run dist:win
+
+      - name: Build installer and upload to a draft release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: npx electron-builder --win --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: Grim-windows-x64
+          path: |
+            dist/*.exe
+            dist/latest.yml
+          if-no-files-found: error
