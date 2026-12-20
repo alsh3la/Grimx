@@ -6,7 +6,7 @@
 
 > Grim is a rebrand of [Exiter](https://github.com/kylebolton/Exiter) by Kyle Bolton (MIT). It adds a clean dark mode, on by default, and a Grim Customization window.
 
-**A clean, dark desktop app for X.** Grim wraps x.com in its own window and gives it a clean, minimal, [shadcn](https://ui.shadcn.com)-inspired look, a raised white app icon with a small, rounded X, a command palette, real keyboard navigation and a settings window to switch off the clutter. You sign in to X as usual; there is no API and no account on Grim's side.
+**A clean, dark desktop app for X.** Grim wraps x.com in its own window and gives it a clean, minimal, [shadcn](https://ui.shadcn.com)-inspired look, a dark Grim app icon, a command palette, real keyboard navigation and a settings window to switch off the clutter. You sign in to X as usual; there is no API and no account on Grim's side.
 
 > **Early release.** It works and is used daily, but expect rough edges. Please open an issue if something looks wrong.
 
@@ -37,6 +37,7 @@ Get the latest build from the [**Releases page**](https://github.com/alsh3la/Gri
 - **Refresh that works.** Cmd/Ctrl+R (or the refresh button) loads new posts; Cmd/Ctrl+Shift+R reloads the page. If your connection drops, Grim shows an offline screen and reconnects by itself.
 - **Make it yours.** Clean dark mode is on from the first launch. The Grim Customization window (Cmd/Ctrl+,) covers theme, accent colour, font, text size, line spacing, interface zoom, feed width, density, media size, and which sidebar items appear. Choose **Customization → Layout → Feed width → Fill** to use all the space beside the navigation rail. There is an option to CAPITALISE usernames.
 - **Hide what you don't want.** Promoted posts, the right-hand column, suggestions, the floating chat buttons, the X logo and engagement counts can each be switched off.
+- **At home on Windows 11.** The minimise, maximise and close buttons match the theme, page headers stay clear of them, and the Customization window uses the Mica material.
 - **Desktop touches.** Menu bar icon, global shortcuts (**Cmd/Ctrl+Shift+X** show or hide, **Cmd/Ctrl+Shift+N** new post), close-to-tray on macOS, launch at login.
 - **Desktop notifications.** Enable them under **Customization → Notifications** to get quiet alerts when X’s unread count rises while Grim is running in the background. Click an alert to open Notifications, or use **Send test** to check your system setup.
 - **Automatic updates.** See [Updates](#updates).

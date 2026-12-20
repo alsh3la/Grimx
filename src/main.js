@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Tray, Menu, Notification, globalShortcut, shell, nativeImage, nativeTheme, session, ipcMain } = require('electron');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const Store = require('electron-store');
 const updater = require('./updater');
@@ -21,6 +22,8 @@ const isMac = process.platform === 'darwin';
 // Window chrome colours, matched to tokens.css (Grim clean dark / light)
 const DARK_BG = '#0a0a0a';
 const LIGHT_BG = '#ffffff';
+// Windows 11 22H2+ (build 22621) can draw the Mica material behind a window; older Windows keeps a solid background.
+const useMica = process.platform === 'win32' && Number(os.release().split('.')[2] || 0) >= 22621;
 const themeBg = () => (getSettings().theme === 'dark' ? DARK_BG : LIGHT_BG);
 
 function getSettings() {
@@ -105,7 +108,7 @@ async function saveSettings(next) {
         win.setBackgroundColor(themeBg());
         if (!isMac) win.setTitleBarOverlay(titleBarOverlay());
       }
-      if (settingsWin && !settingsWin.isDestroyed()) settingsWin.setBackgroundColor(themeBg());
+      if (!useMica && settingsWin && !settingsWin.isDestroyed()) settingsWin.setBackgroundColor(themeBg());
       if (win && !win.isDestroyed()) {
         if (win.webContents.getURL().startsWith('file:')) showOffline();
         else win.webContents.reloadIgnoringCache();
@@ -253,13 +256,15 @@ function buildSettingsWindow() {
     show: false,
     width: 680, height: 760, minWidth: 480, minHeight: 480,
     title: 'Grim Customization',
-    backgroundColor: themeBg(),
+    icon: iconPath,
+    backgroundColor: useMica ? '#00000000' : themeBg(),
+    ...(useMica ? { backgroundMaterial: 'mica' } : {}),
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 18, y: 18 },
     fullscreenable: false,
     webPreferences: { preload: path.join(__dirname, 'settings', 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
-  settingsWin.loadFile(path.join(__dirname, 'settings', 'index.html'));
+  settingsWin.loadFile(path.join(__dirname, 'settings', 'index.html'), { query: { mica: useMica ? '1' : '' } });
   if (process.env.EXITER_DEBUG_PORT) console.log('EXITER_SETTINGS_WINDOW_ID', settingsWin.getMediaSourceId().split(':')[1]);
   settingsWin.once('ready-to-show', () => {
     settingsReady = true;
@@ -426,9 +431,11 @@ function trayMenu() {
 function rebuildTrayMenu() { if (tray) tray.setContextMenu(trayMenu()); }
 
 function buildTray() {
-  const img = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', isMac ? 'trayTemplate.png' : 'icon.png'));
+  // macOS: monochrome template (follows the menu bar); Windows: multi-size .ico so it stays sharp at every scale; Linux: the small tile.
+  const file = isMac ? 'trayTemplate.png' : process.platform === 'win32' ? 'tray.ico' : 'tray-color.png';
+  const img = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', file));
   if (isMac) img.setTemplateImage(true);
-  tray = new Tray(isMac ? img : img.resize({ width: 18, height: 18 }));
+  tray = new Tray(process.platform === 'linux' ? img.resize({ width: 18, height: 18 }) : img);
   tray.setToolTip('Grim');
   tray.setContextMenu(trayMenu());
   tray.on('click', () => { if (!isMac) toggleWindow(); });
