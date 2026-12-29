@@ -1,7 +1,7 @@
 {
   "name": "grim",
   "productName": "GrimX",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "GrimX: a clean, dark desktop client for X",
   "main": "src/main.js",
   "author": "alsh3la",
@@ -80,7 +80,6 @@
       }
     },
     "win": {
-      "executableName": "Grim",
       "icon": "build/icon.ico",
       "target": [
         {
