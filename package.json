@@ -1,7 +1,7 @@
 {
   "name": "grim",
   "productName": "Grim",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Grim: a clean, dark desktop client for X",
   "main": "src/main.js",
   "author": "alsh3la",
@@ -20,7 +20,7 @@
     "fonts": "node scripts/make-fonts.js",
     "release:mac": "scripts/release-mac.sh",
     "release:publish": "scripts/publish-release.sh",
-    "test": "electron scripts/test-sidebar.js"
+    "test": "electron scripts/test-media.js && electron scripts/test-sidebar.js"
   },
   "build": {
     "appId": "com.alsh3la.grim",

@@ -268,6 +268,33 @@ function tagQuoteCards(articles) {
   }
 }
 
+/* Posts with several photos: X sizes the whole grid from the column width, so cap the grid rather than each tile.
+   The capped box is the outermost wrapper that holds only the grid, because that wrapper may own its aspect ratio. */
+const MEDIA_TILE = '[data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-engagement-action="media"], [data-press-control]:has(video)';
+const MEDIA_OWNER = 'article, [data-exiter-quote], [data-slot="embedded-tweet-frame"]';
+const POST_CONTENT = '[data-testid="tweetText"], [lang], time, .whitespace-pre-wrap, p, h1, h2, article';
+function tagMediaGrids(articles) {
+  for (const article of articles) {
+    const owners = new Map();
+    for (const tile of article.querySelectorAll(MEDIA_TILE)) {
+      if (tile.parentElement.closest(MEDIA_TILE)) continue;
+      const owner = tile.closest(MEDIA_OWNER);
+      if (!owners.has(owner)) owners.set(owner, []);
+      owners.get(owner).push(tile);
+    }
+    for (const [owner, tiles] of owners) {
+      if (tiles.length < 2) continue;
+      let grid = tiles[0].parentElement;
+      while (grid !== owner && !tiles.every(tile => grid.contains(tile))) grid = grid.parentElement;
+      // Photos spread through an article's text are not a grid.
+      if (grid === owner || grid.querySelector(POST_CONTENT)) continue;
+      const empty = el => el === grid || (!el.textContent.trim() && !el.querySelector('img, video, svg, button, a'));
+      while (grid.parentElement !== owner && [...grid.parentElement.children].every(empty)) grid = grid.parentElement;
+      if (!grid.hasAttribute('data-exiter-media-grid')) grid.setAttribute('data-exiter-media-grid', '');
+    }
+  }
+}
+
 /* Quoted posts: the bordered link box that holds a second User-Name inside an article. Tagged once so cards.css can restyle it at any width. */
 function tagQuotedPosts(root = document) {
   root.querySelectorAll('article div[role="link"]:not([data-exiter-quote]):not([data-exiter-qn])').forEach((d) => {
@@ -466,6 +493,7 @@ function schedule(records) {
       tagQuotedPosts(root);
     }
     tagQuoteCards(articles);
+    tagMediaGrids(articles);
     markPostActionChanges(articles);
     if (full) {
       ensurePostIcon(); sweepMenuIcons(); tagShowPosts(); tagComposerInput(); ensureRefreshButton(); releaseAutofocus(); tagPills(); tickPill();

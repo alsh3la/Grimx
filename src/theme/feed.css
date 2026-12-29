@@ -74,6 +74,8 @@ article button[aria-label="Explain this post"] svg { width: 16px !important; hei
 article [data-testid="tweetPhoto"], article [data-testid="videoPlayer"], article [data-testid="card.wrapper"] { border-radius: var(--radius-lg) !important; overflow: hidden; }
 article div:has(> [data-testid="card.wrapper"]), article div:has(> [data-testid="tweetPhoto"]), article div:has(> div > [data-testid="tweetPhoto"]),
 article div:has(> [data-testid="videoPlayer"]), article div:has(> div > [data-testid="videoPlayer"]), [data-exiter-cap] { max-width: var(--media-max) !important; }
+/* Several photos share one capped width; the tiles split it between them (preload.js tags the grid). */
+article [data-exiter-media-grid] { width: 100%; max-width: var(--media-max) !important; }
 
 /* Action row: Lucide icons (swapped in by preload.js), ghost hover, tabular counts */
 /* Action row: clear air under text/media (8px comfortable), and pull the row out by the 8px each ghost button pads its icon with, so the first icon lines up with the post text and the last with the right edge */
