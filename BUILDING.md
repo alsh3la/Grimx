@@ -1,14 +1,14 @@
-# Building Grim
+# Building GrimX
 
-Grim is an Electron app. You can run it from source, build an installer for your own computer, or make a signed release. **Windows is the main target right now**, so it comes first below.
+GrimX is an Electron app. You can run it from source, build an installer for your own computer, or make a signed release. **Windows is the main target right now**, so it comes first below.
 
 ## Windows: the quick way
 
 You don't need anything installed to get a Windows build. Every push to `main` builds the installer on GitHub's Windows machines:
 
 1. Open the repo's [**Actions** tab](https://github.com/alsh3la/Grimx/actions/workflows/windows.yml) and pick the newest green **Windows build** run.
-2. Under **Artifacts**, download **Grim-windows-x64** and unzip it.
-3. Run `Grim-<version>-win-x64.exe`. It installs for your user only (no admin prompt) and adds Start menu and desktop shortcuts.
+2. Under **Artifacts**, download **GrimX-windows-x64** and unzip it.
+3. Run `GrimX-<version>-win-x64.exe`. It installs for your user only (no admin prompt) and adds Start menu and desktop shortcuts.
 4. SmartScreen will warn because the installer isn't code-signed: choose **More info → Run anyway**.
 
 You can also start a build by hand from that page with **Run workflow**.
@@ -21,12 +21,12 @@ You can also start a build by hand from that page with **Run workflow**.
    git clone https://github.com/alsh3la/Grimx.git
    cd Grimx
    npm ci
-   npm start            # run Grim from source
+   npm start            # run GrimX from source
    npm run dist:win     # build the installer
    ```
-3. The installer is `dist\Grim-<version>-win-x64.exe`. For a quick check without an installer, run `npm run dist:win -- --dir` and open `dist\win-unpacked\Grim.exe`.
+3. The installer is `dist\GrimX-<version>-win-x64.exe`. For a quick check without an installer, run `npm run dist:win -- --dir` and open `dist\win-unpacked\Grim.exe`.
 
-To uninstall, use **Settings → Apps → Installed apps → Grim**. Your sign-in and settings live in `%APPDATA%\Grim`; delete that folder for a completely fresh start.
+To uninstall, use **Settings → Apps → Installed apps → GrimX**. Your sign-in and settings live in `%APPDATA%\Grim`; delete that folder for a completely fresh start.
 
 ## Windows: releases and auto-update
 
@@ -34,7 +34,7 @@ To uninstall, use **Settings → Apps → Installed apps → Grim**. Your sign-i
 2. The **Windows build** workflow builds the installer and uploads it, with `latest.yml`, to a **draft** release named after the version.
 3. Open [Releases](https://github.com/alsh3la/Grimx/releases), check the draft and press **Publish**.
 
-Installed copies of Grim check for a newer published release every 4 hours (or right away with **Check for updates → Check now**), download it in the background and offer to restart. Until you publish, the draft keeps updating with each merge to `main`; after you publish, that version is left alone, so raise the version for the next release.
+Installed copies of GrimX check for a newer published release every 4 hours (or right away with **Check for updates → Check now**), download it in the background and offer to restart. Until you publish, the draft keeps updating with each merge to `main`; after you publish, that version is left alone, so raise the version for the next release.
 
 ---
 
@@ -66,7 +66,7 @@ npm ci
 npm start
 ```
 
-A Grim window opens on x.com. Sign in as usual. Clean dark mode is on from the first launch, and **Grim → Customize…** (Cmd/Ctrl+,) opens the Customization window.
+A GrimX window opens on x.com. Sign in as usual. Clean dark mode is on from the first launch, and **GrimX → Customize…** (Cmd/Ctrl+,) opens the Customization window.
 
 Updates are never checked when running from source.
 
@@ -86,19 +86,19 @@ These builds are **unsigned**. They are for you to use and test, not to share wi
 
 | Run on | Command | You get |
 | --- | --- | --- |
-| Windows | `npm run dist:win` | `Grim-<version>-win-x64.exe` installer |
-| macOS | `npm run dist:mac` | `Grim-<version>-mac-universal.dmg` and `.zip` (Apple Silicon + Intel) |
-| Linux | `npm run dist:linux` | `Grim-<version>-linux-x86_64.AppImage` and `Grim-<version>-linux-amd64.deb` |
+| Windows | `npm run dist:win` | `GrimX-<version>-win-x64.exe` installer |
+| macOS | `npm run dist:mac` | `GrimX-<version>-mac-universal.dmg` and `.zip` (Apple Silicon + Intel) |
+| Linux | `npm run dist:linux` | `GrimX-<version>-linux-x86_64.AppImage` and `GrimX-<version>-linux-amd64.deb` |
 
-For a quick check without making an installer, add `-- --dir` (for example `npm run dist:linux -- --dir`). That writes only the unpacked app, such as `dist/linux-unpacked/grim` or `dist/mac-universal/Grim.app`.
+For a quick check without making an installer, add `-- --dir` (for example `npm run dist:linux -- --dir`). That writes only the unpacked app, such as `dist/linux-unpacked/grim` or `dist/mac-universal/GrimX.app`.
 
 Build the Windows installer on Windows (or let GitHub Actions do it). Building it on Linux needs Wine for the last installer step.
 
 ### Opening an unsigned build
 
-- **macOS:** Gatekeeper blocks unsigned apps. Right-click **Grim.app → Open**, then **Open** again. If macOS says the app "is damaged", run `xattr -cr /Applications/Grim.app` once.
+- **macOS:** Gatekeeper blocks unsigned apps. Right-click **GrimX.app → Open**, then **Open** again. If macOS says the app "is damaged", run `xattr -cr /Applications/GrimX.app` once.
 - **Windows:** SmartScreen warns about an unknown publisher. Choose **More info → Run anyway**.
-- **Linux:** `chmod +x Grim-*.AppImage` and run it, or install the deb with `sudo apt install ./Grim-*.deb`.
+- **Linux:** `chmod +x GrimX-*.AppImage` and run it, or install the deb with `sudo apt install ./GrimX-*.deb`.
 
 ## 4. Signed releases (optional)
 

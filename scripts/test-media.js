@@ -115,7 +115,7 @@ app.whenReady().then(async () => {
       assert.ok(sizes.single.width <= MAX && !sizes.single.tagged, 'a single photo keeps its own limit');
       assert.equal(sizes.inline.tagged, false, 'photos between paragraphs are not treated as a grid');
     }
-    // X's newer rail, then the older one: one button, directly above the account button, that opens Grim's settings.
+    // X's newer rail, then the older one: one button, directly above the account button, that opens GrimX's settings.
     const rail = async (selector, name) => {
       const found = await win.webContents.executeJavaScript(`new Promise(resolve => setTimeout(() => {
         const account = document.querySelector('${selector}'), all = [...document.querySelectorAll('[data-exiter-settings]')];

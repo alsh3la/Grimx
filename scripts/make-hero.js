@@ -1,4 +1,4 @@
-// Renders docs/hero.png (README header): the Grim tile on a near-black background, plus the wordmark.
+// Renders docs/hero.png (README header): the GrimX tile on a near-black background, plus the wordmark.
 // Run with Electron: npx electron scripts/make-hero.js
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
@@ -17,7 +17,7 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#05050a;overflow:hidden
 .icon svg{width:100%;height:100%;display:block}
 h1{position:relative;margin:6px 0 0;font-weight:600;font-size:76px;letter-spacing:-0.035em;color:#ededed}
 p{position:relative;margin:12px 0 0;font-size:26px;letter-spacing:-0.011em;color:#8f8f8f}
-</style></head><body><div class="stage"><div class="icon">${icon}</div><h1>Grim</h1><p>A clean, dark desktop client for X</p></div></body></html>`;
+</style></head><body><div class="stage"><div class="icon">${icon}</div><h1>GrimX</h1><p>A clean, dark desktop client for X</p></div></body></html>`;
 
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {

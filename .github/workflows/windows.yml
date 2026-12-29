@@ -45,7 +45,7 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           tag="v$version"
           notes="docs/releases/$version.md"
-          [[ -f "$notes" ]] || { echo "Grim $version" > /tmp/notes.md; notes=/tmp/notes.md; }
+          [[ -f "$notes" ]] || { echo "GrimX $version" > /tmp/notes.md; notes=/tmp/notes.md; }
           existing="$(gh release list --limit 100 --json tagName,isDraft --jq ".[] | select(.tagName == \"$tag\") | .isDraft" | head -1)"
           if [[ -z "$existing" ]]; then
             gh release create "$tag" --draft --title "$version" --notes-file "$notes" --target "$GITHUB_SHA"
@@ -62,8 +62,36 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
-          name: Grim-windows-x64
+          name: GrimX-windows-x64
           path: |
             dist/*.exe
             dist/latest.yml
           if-no-files-found: error
+
+      - name: TEMP upgrade check from 0.5.2
+        if: ${{ github.event_name == 'pull_request' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v0.5.2 --repo alsh3la/grimx --pattern '*.exe' --dir old
+          function Show($t) {
+            "== $t"
+            Get-ChildItem "$env:LOCALAPPDATA\Programs" -Directory | % FullName
+            Get-ChildItem "$env:LOCALAPPDATA\Programs\grim*\*.exe" | % { "$($_.Name) $($_.VersionInfo.ProductName) $($_.VersionInfo.ProductVersion)" }
+            $sh = New-Object -ComObject WScript.Shell
+            Get-ChildItem ([Environment]::GetFolderPath('Desktop')), "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | ? Name -like 'Grim*' | % { "$($_.FullName) -> $($sh.CreateShortcut($_.FullName).TargetPath)" }
+            Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | ? DisplayName -like 'Grim*' | % { "$($_.DisplayName) | $($_.UninstallString)" }
+            Get-ChildItem $env:APPDATA -Filter 'Grim*' | % FullName
+          }
+          Start-Process (Get-Item old/*.exe) -ArgumentList '/S' -Wait
+          Start-Process "$env:LOCALAPPDATA\Programs\grim\Grim.exe"
+          Start-Sleep 12
+          Show 'after 0.5.2'
+          Set-Content "$env:APPDATA\Grim\probe.txt" kept
+          # Same arguments electron-updater uses, with the old app still open
+          Start-Process (Get-Item dist/GrimX-*.exe) -ArgumentList '--updated','/S','--force-run' -Wait
+          Start-Sleep 12
+          Show 'after update'
+          Get-Content "$env:APPDATA\Grim\probe.txt"
+          Get-Process Grim* | % { "running: $($_.Path) '$($_.MainWindowTitle)'" }

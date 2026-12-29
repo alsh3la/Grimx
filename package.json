@@ -1,8 +1,8 @@
 {
   "name": "grim",
-  "productName": "Grim",
-  "version": "0.5.2",
-  "description": "Grim: a clean, dark desktop client for X",
+  "productName": "GrimX",
+  "version": "0.6.0",
+  "description": "GrimX: a clean, dark desktop client for X",
   "main": "src/main.js",
   "author": "alsh3la",
   "license": "MIT",
@@ -29,11 +29,11 @@
       "owner": "alsh3la",
       "repo": "Grimx"
     },
-    "artifactName": "Grim-${version}-${os}-${arch}.${ext}",
-    "productName": "Grim",
+    "artifactName": "GrimX-${version}-${os}-${arch}.${ext}",
+    "productName": "GrimX",
     "protocols": [
       {
-        "name": "Grim X Links",
+        "name": "GrimX Links",
         "schemes": [
           "grim"
         ],
@@ -80,6 +80,7 @@
       }
     },
     "win": {
+      "executableName": "Grim",
       "icon": "build/icon.ico",
       "target": [
         {
