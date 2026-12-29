@@ -74,8 +74,18 @@ article button[aria-label="Explain this post"] svg { width: 16px !important; hei
 article [data-testid="tweetPhoto"], article [data-testid="videoPlayer"], article [data-testid="card.wrapper"] { border-radius: var(--radius-lg) !important; overflow: hidden; }
 article div:has(> [data-testid="card.wrapper"]), article div:has(> [data-testid="tweetPhoto"]), article div:has(> div > [data-testid="tweetPhoto"]),
 article div:has(> [data-testid="videoPlayer"]), article div:has(> div > [data-testid="videoPlayer"]), [data-exiter-cap] { max-width: var(--media-max) !important; }
-/* Several photos share one capped width; the tiles split it between them (preload.js tags the grid). */
-article [data-exiter-media-grid] { width: 100%; max-width: var(--media-max) !important; }
+/* Several photos share one capped width, and any arrows sit inside it (preload.js tags the grid). */
+:where(article [data-exiter-media-grid]) { position: relative; }
+article [data-exiter-media-grid] { box-sizing: border-box; width: 100%; max-width: var(--media-max) !important; overflow-x: clip; }
+/* Strips that would otherwise stay as tall as the full column: fixed height, each slide in its own proportions. */
+article [data-exiter-media-strip] { --ex-strip-h: calc(var(--media-max) * 0.68); }
+article [data-exiter-media-track] { height: var(--ex-strip-h) !important; min-height: 0 !important; max-height: none !important; padding-block: 0 !important; aspect-ratio: auto !important; }
+article [data-exiter-media-slide] {
+  flex: none !important; height: 100% !important; min-height: 0 !important; aspect-ratio: auto !important;
+  width: calc(var(--ex-strip-h) * var(--ex-slide-ratio, 1)) !important; min-width: 0 !important; max-width: 100% !important;
+}
+article [data-exiter-media-fill] { width: 100% !important; height: 100% !important; min-height: 0 !important; max-width: none !important; aspect-ratio: auto !important; }
+article [data-exiter-media-measure] :is([data-slot="xds-context-menu-trigger"], [data-press-control], div) { max-width: none !important; }
 
 /* Action row: Lucide icons (swapped in by preload.js), ghost hover, tabular counts */
 /* Action row: clear air under text/media (8px comfortable), and pull the row out by the 8px each ghost button pads its icon with, so the first icon lines up with the post text and the last with the right edge */
