@@ -24,7 +24,7 @@ You can also start a build by hand from that page with **Run workflow**.
    npm start            # run GrimX from source
    npm run dist:win     # build the installer
    ```
-3. The installer is `dist\GrimX-<version>-win-x64.exe`. For a quick check without an installer, run `npm run dist:win -- --dir` and open `dist\win-unpacked\Grim.exe`.
+3. The installer is `dist\GrimX-<version>-win-x64.exe`. For a quick check without an installer, run `npm run dist:win -- --dir` and open `dist\win-unpacked\GrimX.exe`.
 
 To uninstall, use **Settings → Apps → Installed apps → GrimX**. Your sign-in and settings live in `%APPDATA%\Grim`; delete that folder for a completely fresh start.
 

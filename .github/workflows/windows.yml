@@ -67,3 +67,43 @@ jobs:
             dist/*.exe
             dist/latest.yml
           if-no-files-found: error
+
+      - name: TEMP upgrade check
+        if: ${{ github.event_name == 'pull_request' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\grim"
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          function Show($t) {
+            "== $t"
+            Get-ChildItem "$dir\*.exe" | % { "$($_.Name) $($_.VersionInfo.ProductName) $($_.VersionInfo.ProductVersion)" }
+            $sh = New-Object -ComObject WScript.Shell
+            Get-ChildItem ([Environment]::GetFolderPath('Desktop')), "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | ? Name -like 'Grim*' | % { "$($_.Name) -> $($sh.CreateShortcut($_.FullName).TargetPath)" }
+            Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | ? DisplayName -like 'Grim*' | % { "$($_.DisplayName) | $($_.UninstallString)" }
+            Get-ChildItem $env:APPDATA -Filter 'Grim*' | % FullName
+            "login item: $((Get-ItemProperty $run).'com.alsh3la.grim')"
+            "grim link: $((Get-ItemProperty HKCU:\Software\Classes\grim\shell\open\command -ErrorAction SilentlyContinue).'(default)')"
+            Get-Process Grim* | % Path | Sort-Object -Unique | % { "running: $_" }
+          }
+          foreach ($old in '0.5.2','0.6.0') {
+            gh release download "v$old" --repo alsh3la/grimx --pattern '*.exe' --dir "old$old"
+            Start-Process (Get-Item "old$old/*.exe") -ArgumentList '/S' -Wait
+            New-Item -ItemType Directory -Force "$env:APPDATA\Grim" | Out-Null
+            Set-Content "$env:APPDATA\Grim\config.json" '{"settings":{"launchAtLogin":true,"accent":"violet"}}'
+            Start-Process "$dir\Grim.exe"
+            Start-Sleep 12
+            Show "after $old"
+            # Update without reopening first (install on quit), with the old app still open
+            Start-Process (Get-Item dist/GrimX-*.exe) -ArgumentList '--updated','/S' -Wait
+            Show "updated from $old, not reopened"
+            Start-Process "$dir\GrimX.exe"
+            Start-Sleep 12
+            Show "reopened"
+            Select-String accent "$env:APPDATA\Grim\config.json" | % Line
+            Get-Process Grim* | Stop-Process -Force
+            Start-Sleep 2
+            Start-Process "$dir\Uninstall GrimX.exe" -ArgumentList '/S' -Wait
+            Start-Sleep 8
+          }
