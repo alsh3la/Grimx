@@ -48,6 +48,7 @@ const ICONS = {
 const RAIL = '[data-rail-overflow] nav';
 const NOTIFICATIONS_LINK = `a[data-testid="AppTabBar_Notifications_Link"], ${RAIL} a[href="/notifications"]`;
 const PROFILE_LINK = `a[data-testid="AppTabBar_Profile_Link"], ${RAIL} a[aria-label="Profile"]`;
+const ACCOUNT_BUTTON = 'header[role="banner"] [data-testid="SideNav_AccountSwitcher_Button"], div:has(> [data-rail-overflow]) button[aria-label="Account menu"]';
 const POST_BUTTON = '[data-testid="SideNav_NewTweet_Button"], #sidebar-compose-post';
 const EDITOR = `[data-testid="tweetTextarea_0"], :is(main, [role="dialog"]) textarea[aria-multiline="true"][aria-autocomplete="list"]`;
 const NEW_POSTS_PILL = 'button[aria-label^="New posts are available"], [role="status"][data-top-chrome-follow] button';
@@ -204,7 +205,7 @@ function sweepMenuIcons() {
 /* ---------- Inline "Show N posts" control, including X's newer timeline ---------- */
 const SHOW_POSTS = /^Show \d+\+? (new )?posts?$/i;
 const SHOW_POSTS_CONTROL = '[data-exiter-showposts-button]';
-const OWNED_GLYPH = '[data-exiter-glyph], [data-exiter-added], [data-exiter-showposts-arrow], [data-exiter-refresh]';
+const OWNED_GLYPH = '[data-exiter-glyph], [data-exiter-added], [data-exiter-showposts-arrow], [data-exiter-refresh], [data-exiter-settings]';
 function tagShowPosts() {
   const controls = document.querySelectorAll(`
     [data-testid="cellInnerDiv"]:not(:has(article)) :is(button, [role="button"], a),
@@ -305,10 +306,10 @@ function fitMediaStrip(grid, track, tiles) {
   if (new Set(slides).size !== slides.length) return; // stacked tiles: a grid, not a strip
   if (!grid.hasAttribute('data-exiter-media-strip')) {
     const box = grid.getBoundingClientRect();
-    if (!box.width || box.height <= box.width) return;
+    if (!box.width || box.height <= box.width * 0.72) return;
   }
   const added = slides.filter(slide => !slide.style.getPropertyValue('--ex-slide-ratio'));
-  if (!added.length && grid.hasAttribute('data-exiter-media-strip')) return;
+  if (!added.length && grid.hasAttribute('data-exiter-media-strip')) { fitWholePhotos(grid); return; }
   // Measure the slides at the size X chose, without the width limit that crops them.
   grid.setAttribute('data-exiter-media-measure', '');
   const ratios = added.map(slide => { const box = slide.getBoundingClientRect(); return box.height ? box.width / box.height : 1; });
@@ -320,7 +321,29 @@ function fitMediaStrip(grid, track, tiles) {
   });
   for (let el = track; ; el = el.parentElement) { el.setAttribute('data-exiter-media-track', ''); if (el === grid) break; }
   grid.setAttribute('data-exiter-media-strip', '');
+  fitWholePhotos(grid);
 }
+
+/* X crops wide photos in a strip. Use each loaded photo's real proportions, and lower the strip until the widest one fits.
+   The strip only ever gets lower, so swiping back and forth doesn't move the posts below it. */
+const STRIP_MAX = 0.68, STRIP_MIN = 0.42; // strip height as a share of its width
+function fitWholePhotos(grid) {
+  let scale = Number(grid.style.getPropertyValue('--ex-strip-scale')) || STRIP_MAX;
+  for (const slide of grid.querySelectorAll('[data-exiter-media-slide]')) {
+    const photo = [...slide.querySelectorAll('img')].filter(img => img.naturalWidth).sort((a, b) => b.naturalWidth - a.naturalWidth)[0];
+    if (!photo || slide.querySelector('video')) continue;
+    const real = photo.naturalWidth / photo.naturalHeight;
+    const ratio = Math.min(1 / STRIP_MIN, Math.max(0.5, real));
+    slide.style.setProperty('--ex-slide-ratio', String(ratio));
+    slide.toggleAttribute('data-exiter-media-whole', ratio !== real); // beyond the limits: show it whole with bars
+    scale = Math.min(scale, 1 / ratio);
+  }
+  grid.style.setProperty('--ex-strip-scale', String(scale));
+}
+document.addEventListener('load', event => {
+  const grid = event.target instanceof HTMLImageElement && event.target.closest('[data-exiter-media-strip]');
+  if (grid) fitWholePhotos(grid);
+}, true);
 
 /* Quoted posts: the bordered link box that holds a second User-Name inside an article. Tagged once so cards.css can restyle it at any width. */
 function tagQuotedPosts(root = document) {
@@ -523,7 +546,7 @@ function schedule(records) {
     tagMediaGrids(articles);
     markPostActionChanges(articles);
     if (full) {
-      ensurePostIcon(); sweepMenuIcons(); tagShowPosts(); tagComposerInput(); ensureRefreshButton(); releaseAutofocus(); tagPills(); tickPill();
+      ensurePostIcon(); sweepMenuIcons(); tagShowPosts(); tagComposerInput(); ensureRefreshButton(); ensureSettingsButton(); releaseAutofocus(); tagPills(); tickPill();
       // Throttle layout work while the timeline streams in.
       if (uncapTimer === null) uncapTimer = setTimeout(() => { uncapTimer = null; uncapColumn(); }, 100);
     }
@@ -996,6 +1019,22 @@ function ensureRefreshButton() {
   b.addEventListener('click', refreshTimeline);
   plus.parentElement.setAttribute('data-exiter-hdr-actions', '');
   plus.parentElement.insertBefore(b, plus);
+}
+
+/* Opens Grim's own settings, from the rail just above the account picture. */
+function ensureSettingsButton() {
+  const account = document.querySelector(ACCOUNT_BUTTON);
+  if (!account || account.previousElementSibling?.hasAttribute('data-exiter-settings')) return;
+  document.querySelectorAll('button[data-exiter-settings]').forEach(stale => stale.remove());
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('data-exiter-settings', '');
+  b.setAttribute('aria-label', 'Grim settings');
+  b.title = `Grim settings (${MOD},)`;
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.sliders}</svg>`;
+  b.addEventListener('click', () => ipcRenderer.send('exiter:open-settings'));
+  account.parentElement.setAttribute('data-exiter-account', '');
+  account.before(b);
 }
 
 /* ---------- Command palette (Cmd/Ctrl+K). Lives in a shadow root so X's CSS cannot touch it. ---------- */

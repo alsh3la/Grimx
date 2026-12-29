@@ -1,7 +1,7 @@
 {
   "name": "grim",
   "productName": "Grim",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Grim: a clean, dark desktop client for X",
   "main": "src/main.js",
   "author": "alsh3la",
