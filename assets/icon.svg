@@ -16,7 +16,7 @@
       <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000" flood-opacity=".35"/>
     </filter>
   </defs>
-  <!-- Grim: a raised near-black tile with a faint navy glow and a soft white G. -->
+  <!-- GrimX: a raised near-black tile with a faint navy glow and a soft white G. -->
   <rect x="64" y="58" width="896" height="884" rx="210" fill="url(#face)" filter="url(#shadow)"/>
   <rect x="64" y="58" width="896" height="884" rx="210" fill="url(#glow)"/>
   <rect x="66" y="60" width="892" height="880" rx="208" fill="none" stroke="url(#edge)" stroke-width="4"/>

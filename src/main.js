@@ -6,6 +6,10 @@ const Store = require('electron-store');
 const updater = require('./updater');
 const { xLinkDestination, xLinkFromArguments } = require('./x-links');
 
+// The app was called Grim before 0.6.0. Its sign-in and settings stay in that folder so an update keeps them.
+// This has to run before anything reads userData (the settings store, sessions, the single-instance lock).
+app.setPath('userData', path.join(app.getPath('appData'), 'Grim'));
+
 const DEFAULT_SETTINGS = {
   theme: 'dark', accent: 'zinc', radius: 8, fontSize: 15, density: 'comfortable',
   feedWidth: 'fill', mediaMax: 620,
@@ -19,7 +23,7 @@ const DEFAULT_SETTINGS = {
 };
 const store = new Store({ defaults: { bounds: { width: 1280, height: 900 }, settings: DEFAULT_SETTINGS } });
 const isMac = process.platform === 'darwin';
-// Window chrome colours, matched to tokens.css (Grim clean dark / light)
+// Window chrome colours, matched to tokens.css (GrimX clean dark / light)
 const DARK_BG = '#0a0a0a';
 const LIGHT_BG = '#ffffff';
 // Windows 11 22H2+ (build 22621) can draw the Mica material behind a window; older Windows keeps a solid background.
@@ -177,7 +181,7 @@ ipcMain.handle('exiter:toggle-pin', (event, account, pin) => {
 ipcMain.on('exiter:timing', (event, name, duration) => {
   if (!process.env.EXITER_PERF || !isMainXFrame(event)) return;
   if (['launch to timeline', 'navigation to content', 'palette to input'].includes(name) && Number.isFinite(duration)) {
-    console.log(`[Grim timing] ${name}: ${Math.round(duration)} ms`);
+    console.log(`[GrimX timing] ${name}: ${Math.round(duration)} ms`);
   }
 });
 
@@ -194,7 +198,7 @@ function showNotification({ test = false } = {}) {
   if (!Notification.isSupported()) return Promise.resolve('Desktop notifications are unavailable on this system.');
   return new Promise((resolve) => {
     const notification = new Notification({
-      title: 'Grim',
+      title: 'GrimX',
       body: test ? 'Desktop notifications are working.' : 'You have new activity on X.',
       icon: iconPath,
       silent: true,
@@ -210,14 +214,14 @@ function showNotification({ test = false } = {}) {
       if (activityNotification === notification) activityNotification = null;
       if (testNotification === notification) testNotification = null;
     };
-    const timeout = setTimeout(() => resolve('Check your system notification settings for Grim.'), 4000);
+    const timeout = setTimeout(() => resolve('Check your system notification settings for GrimX.'), 4000);
     const finish = (message) => { clearTimeout(timeout); resolve(message); };
     notification.once('close', clear);
     notification.once('click', test ? openSettings : openNotifications);
     notification.once('show', () => finish('Test notification sent.'));
     notification.once('failed', () => {
       clear();
-      finish('Couldn’t show a notification. Check your system settings for Grim.');
+      finish('Couldn’t show a notification. Check your system settings for GrimX.');
     });
     notification.show();
   });
@@ -255,7 +259,7 @@ function buildSettingsWindow() {
   settingsWin = new BrowserWindow({
     show: false,
     width: 680, height: 760, minWidth: 480, minHeight: 480,
-    title: 'Grim Customization',
+    title: 'GrimX Customization',
     icon: iconPath,
     backgroundColor: useMica ? '#00000000' : themeBg(),
     ...(useMica ? { backgroundMaterial: 'mica' } : {}),
@@ -290,7 +294,7 @@ function createWindow(destination) {
     minHeight: 500,
     show: false,
     backgroundColor: themeBg(),
-    title: 'Grim',
+    title: 'GrimX',
     icon: iconPath,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     trafficLightPosition: { x: 12, y: 20 },
@@ -406,7 +410,7 @@ function newPost() {
 function trayMenu() {
   const st = getSettings();
   return Menu.buildFromTemplate([
-    { label: 'Show / Hide Grim', accelerator: 'CmdOrCtrl+Shift+X', click: toggleWindow },
+    { label: 'Show / Hide GrimX', accelerator: 'CmdOrCtrl+Shift+X', click: toggleWindow },
     { label: 'New Post', accelerator: 'CmdOrCtrl+Shift+N', click: newPost },
     { label: 'Home', click: () => {
       showWindow();
@@ -424,7 +428,7 @@ function trayMenu() {
     { label: 'Customize…', accelerator: 'CmdOrCtrl+,', click: openSettings },
     { label: 'Check for Updates…', click: () => updater.checkNow() },
     { type: 'separator' },
-    { label: 'Quit Grim', role: 'quit' },
+    { label: 'Quit GrimX', role: 'quit' },
   ]);
 }
 
@@ -436,7 +440,7 @@ function buildTray() {
   const img = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', file));
   if (isMac) img.setTemplateImage(true);
   tray = new Tray(process.platform === 'linux' ? img.resize({ width: 18, height: 18 }) : img);
-  tray.setToolTip('Grim');
+  tray.setToolTip('GrimX');
   tray.setContextMenu(trayMenu());
   tray.on('click', () => { if (!isMac) toggleWindow(); });
 }

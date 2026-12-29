@@ -1021,7 +1021,7 @@ function ensureRefreshButton() {
   plus.parentElement.insertBefore(b, plus);
 }
 
-/* Opens Grim's own settings, from the rail just above the account picture. */
+/* Opens GrimX's own settings, from the rail just above the account picture. */
 function ensureSettingsButton() {
   const account = document.querySelector(ACCOUNT_BUTTON);
   if (!account || account.previousElementSibling?.hasAttribute('data-exiter-settings')) return;
@@ -1029,8 +1029,8 @@ function ensureSettingsButton() {
   const b = document.createElement('button');
   b.type = 'button';
   b.setAttribute('data-exiter-settings', '');
-  b.setAttribute('aria-label', 'Grim settings');
-  b.title = `Grim settings (${MOD},)`;
+  b.setAttribute('aria-label', 'GrimX settings');
+  b.title = `GrimX settings (${MOD},)`;
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.sliders}</svg>`;
   b.addEventListener('click', () => ipcRenderer.send('exiter:open-settings'));
   account.parentElement.setAttribute('data-exiter-account', '');
@@ -1146,7 +1146,7 @@ function buildCommands(query) {
     { group: 'Actions', label: 'Scroll to top', icon: 'arrowUp', run: scrollToTop },
     { group: 'Actions', label: 'Go back', icon: 'arrowLeft', hint: `${MOD}[`, run: () => history.back() },
     { group: 'Actions', label: 'Go forward', icon: 'arrowRight', hint: `${MOD}]`, run: () => history.forward() },
-    { group: 'Settings', label: 'Open Grim Customization', icon: 'sliders', hint: `${MOD},`, run: () => ipcRenderer.send('exiter:open-settings') },
+    { group: 'Settings', label: 'Open GrimX Customization', icon: 'sliders', hint: `${MOD},`, run: () => ipcRenderer.send('exiter:open-settings') },
     { group: 'Settings', label: 'Check for updates', icon: 'refreshCw', run: () => ipcRenderer.send('exiter:check-updates') },
     { group: 'Settings', label: dark ? 'Switch to light theme' : 'Switch to dark theme', icon: dark ? 'sun' : 'moon', run: () => patch({ theme: dark ? 'light' : 'dark' }) },
     { group: 'Settings', label: current?.hideMetrics ? 'Show counts' : 'Hide counts', icon: 'chart', run: () => patch({ hideMetrics: !current?.hideMetrics }, current?.hideMetrics ? 'Engagement counts shown.' : 'Engagement counts hidden.') },

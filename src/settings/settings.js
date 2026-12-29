@@ -37,7 +37,7 @@ const GROUPS = [
     { type: 'toggle', key: 'launchAtLogin', label: 'Launch at login' },
   ] },
   { title: 'Notifications', rows: [
-    { type: 'toggle', key: 'desktopNotifications', label: 'Desktop notifications', desc: 'Show a quiet alert for new X activity while Grim is open in the background.' },
+    { type: 'toggle', key: 'desktopNotifications', label: 'Desktop notifications', desc: 'Show a quiet alert for new X activity while GrimX is open in the background.' },
     { type: 'button', key: 'testNotification', label: 'Preview a notification', button: 'Send test',
       desc: 'Uses your system notification settings.', action: () => window.exiter.testNotification() },
   ] },
@@ -160,7 +160,7 @@ function render() {
     section.setAttribute('aria-labelledby', heading.id);
     const rows = el('div', { className: 'rows' });
     for (const row of group.rows) {
-      const desc = row.versionDesc ? 'Grim ' + versionInfo.version
+      const desc = row.versionDesc ? 'GrimX ' + versionInfo.version
         + (versionInfo.updatesEnabled ? '' : ' · Updates are off in development builds') : row.desc;
       rows.append(el('div', { className: 'row' },
         el('div', { className: 'label' },

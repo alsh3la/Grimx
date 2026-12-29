@@ -41,7 +41,7 @@
   --ex-font: var(--font-sans);
 }
 
-/* Grim clean dark: neutral near-black (no blue cast), soft white text, quiet hairlines.
+/* GrimX clean dark: neutral near-black (no blue cast), soft white text, quiet hairlines.
    Surfaces step up in small, even increments: background < popover < muted. */
 html[data-ex-theme="dark"] {
   color-scheme: dark;
