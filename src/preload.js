@@ -268,11 +268,12 @@ function tagQuoteCards(articles) {
   }
 }
 
-/* Posts with several photos: X sizes the whole grid from the column width, so cap the grid rather than each tile.
-   The capped box is the outermost wrapper that holds only the grid, because that wrapper may own its aspect ratio. */
+/* Posts with several photos: X sizes the whole grid or sliding strip from the column width, so cap that rather than each tile.
+   The capped box is the outermost wrapper that holds only media and its arrows: it may own the aspect ratio, and it places the arrows. */
 const MEDIA_TILE = '[data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-engagement-action="media"], [data-press-control]:has(video)';
 const MEDIA_OWNER = 'article, [data-exiter-quote], [data-slot="embedded-tweet-frame"]';
 const POST_CONTENT = '[data-testid="tweetText"], [lang], time, .whitespace-pre-wrap, p, h1, h2, article';
+const NOT_AN_ARROW = 'img, video, a, input, textarea, time, [role="group"], [data-engagement-action]';
 function tagMediaGrids(articles) {
   for (const article of articles) {
     const owners = new Map();
@@ -284,15 +285,41 @@ function tagMediaGrids(articles) {
     }
     for (const [owner, tiles] of owners) {
       if (tiles.length < 2) continue;
-      let grid = tiles[0].parentElement;
-      while (grid !== owner && !tiles.every(tile => grid.contains(tile))) grid = grid.parentElement;
+      let track = tiles[0].parentElement;
+      while (track !== owner && !tiles.every(tile => track.contains(tile))) track = track.parentElement;
       // Photos spread through an article's text are not a grid.
-      if (grid === owner || grid.querySelector(POST_CONTENT)) continue;
-      const empty = el => el === grid || (!el.textContent.trim() && !el.querySelector('img, video, svg, button, a'));
-      while (grid.parentElement !== owner && [...grid.parentElement.children].every(empty)) grid = grid.parentElement;
+      if (track === owner || track.querySelector(POST_CONTENT)) continue;
+      let grid = track;
+      const decoration = el => el === grid || (!el.textContent.trim() && !el.matches(NOT_AN_ARROW) && !el.querySelector(NOT_AN_ARROW));
+      while (grid.parentElement !== owner && [...grid.parentElement.children].every(decoration)) grid = grid.parentElement;
       if (!grid.hasAttribute('data-exiter-media-grid')) grid.setAttribute('data-exiter-media-grid', '');
+      fitMediaStrip(grid, track, tiles);
     }
   }
+}
+
+/* A strip whose height doesn't follow the capped width would stay as tall as the full column. Give it a fixed height,
+   and keep each slide's own proportions. */
+function fitMediaStrip(grid, track, tiles) {
+  const slides = tiles.map(tile => [...track.children].find(child => child.contains(tile)));
+  if (new Set(slides).size !== slides.length) return; // stacked tiles: a grid, not a strip
+  if (!grid.hasAttribute('data-exiter-media-strip')) {
+    const box = grid.getBoundingClientRect();
+    if (!box.width || box.height <= box.width) return;
+  }
+  const added = slides.filter(slide => !slide.style.getPropertyValue('--ex-slide-ratio'));
+  if (!added.length && grid.hasAttribute('data-exiter-media-strip')) return;
+  // Measure the slides at the size X chose, without the width limit that crops them.
+  grid.setAttribute('data-exiter-media-measure', '');
+  const ratios = added.map(slide => { const box = slide.getBoundingClientRect(); return box.height ? box.width / box.height : 1; });
+  grid.removeAttribute('data-exiter-media-measure');
+  added.forEach((slide, i) => slide.style.setProperty('--ex-slide-ratio', String(Math.min(2.4, Math.max(0.5, ratios[i])))));
+  tiles.forEach((tile, i) => {
+    for (let el = tile; el !== slides[i]; el = el.parentElement) el.setAttribute('data-exiter-media-fill', '');
+    slides[i].setAttribute('data-exiter-media-slide', '');
+  });
+  for (let el = track; ; el = el.parentElement) { el.setAttribute('data-exiter-media-track', ''); if (el === grid) break; }
+  grid.setAttribute('data-exiter-media-strip', '');
 }
 
 /* Quoted posts: the bordered link box that holds a second User-Name inside an article. Tagged once so cards.css can restyle it at any width. */
